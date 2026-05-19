@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CrickPredict – Live IPL Prediction with Friends</title>
+  <meta name="description" content="Predict every ball of live IPL matches with your friends. Earn points, climb the leaderboard, and prove you're the ultimate cricket fan!" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ====== JOIN / CREATE ROOM SCREEN ====== -->
+  <div id="roomScreen" class="screen active-screen">
+    <div class="room-wrapper">
+      <div class="logo-area">
+        <div class="logo-icon">🏏</div>
+        <h1 class="logo-title">CrickPredict</h1>
+        <p class="logo-subtitle">Live IPL Prediction with Friends</p>
+      </div>
+      <div class="room-card glass-card">
+        <div class="input-group">
+          <label for="userName">Your Name</label>
+          <input type="text" id="userName" placeholder="Enter your name" maxlength="20" />
+        </div>
+        <div class="room-actions">
+          <button id="createRoomBtn" class="btn btn-primary">🎮 Create Room</button>
+          <div class="divider-text">OR</div>
+          <div class="input-group">
+            <label for="roomCodeInput">Room Code</label>
+            <input type="text" id="roomCodeInput" placeholder="e.g. ABC123" maxlength="6" style="text-transform:uppercase" />
+          </div>
+          <button id="joinRoomBtn" class="btn btn-secondary">🚀 Join Room</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== MAIN GAME SCREEN ====== -->
+  <div id="gameScreen" class="screen">
+    <!-- Top bar -->
+    <header class="app-header glass-card">
+      <div class="header-left">
+        <span class="live-badge">● LIVE</span>
+        <span id="viewerCount" class="viewer-count">0 Fans</span>
+      </div>
+      <div class="header-center">
+        <span id="roomCodeDisplay" class="room-code-badge">ROOM: ------</span>
+      </div>
+      <div class="header-right">
+        <span id="myPoints" class="my-points">0 pts</span>
+        <span id="myName" class="my-name">You</span>
+      </div>
+    </header>
+
+    <!-- Live Score Ticker (scraped from Google/Cricbuzz) -->
+    <div id="liveScoreBar" class="live-score-bar glass-card">
+      📡 Connecting to live IPL score...
+    </div>
+
+    <!-- Hotstar Video -->
+    <section id="videoSection" class="video-section">
+      <div class="video-container glass-card">
+        <iframe
+          id="hotstarFrame"
+          src="https://www.hotstar.com/in/sports/cricket"
+          allow="autoplay; fullscreen; encrypted-media"
+          allowfullscreen
+          title="JioHotstar Live IPL"
+        ></iframe>
+        <div class="video-overlay">
+          <span>📺 Open JioHotstar in browser & login to watch live</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scoreboard -->
+    <section id="scoreboard" class="scoreboard glass-card">
+      <div class="score-info">
+        <h2 id="matchTitle">🏏 IPL 2025 – Live Match</h2>
+        <div id="scoreDetails" class="score-details">Waiting for match data...</div>
+      </div>
+      <div class="ball-info">
+        <div class="ball-number" id="ballNumber">--</div>
+        <div class="ball-label">BALL</div>
+      </div>
+    </section>
+
+    <!-- Manual Score Update (paste from Google) -->
+    <div class="manual-score glass-card" id="manualScoreSection">
+      <button class="manual-score-toggle" id="manualScoreToggle">📡 Update Live Score from Google</button>
+      <div class="manual-score-form" id="manualScoreForm" style="display:none;">
+        <div class="score-inputs">
+          <input type="text" id="msTeam1" placeholder="Team 1 (e.g. CSK)" />
+          <input type="text" id="msTeam2" placeholder="Team 2 (e.g. MI)" />
+          <input type="text" id="msScore" placeholder="Score (e.g. 156/3)" />
+          <input type="text" id="msOvers" placeholder="Overs (e.g. 14.4)" />
+        </div>
+        <button class="btn btn-primary btn-sm" id="msSubmit">Update Score</button>
+      </div>
+    </div>
+
+    <!-- Prediction Card -->
+    <section id="predictionCard" class="prediction-card glass-card">
+      <!-- States: waiting / open / locked / result -->
+      <div id="predWaiting" class="pred-state active-state">
+        <div class="waiting-icon">⏳</div>
+        <h3>Waiting for next ball...</h3>
+        <p class="muted">Watch IPL live & predict every ball with friends!</p>
+        <div class="waiting-actions">
+          <button id="triggerBallBtn" class="btn btn-accent">⚡ Start Next Ball Prediction</button>
+          <button id="autoModeBtn" class="btn btn-secondary auto-mode-btn" onclick="document.dispatchEvent(new CustomEvent('toggle-auto'))">🤖 Auto: OFF</button>
+        </div>
+      </div>
+
+      <div id="predOpen" class="pred-state">
+        <div class="pred-header">
+          <h3 id="predTitle">Predict the Next Ball!</h3>
+          <div class="countdown-ring" id="countdownRing">
+            <svg viewBox="0 0 40 40">
+              <circle cx="20" cy="20" r="18" class="ring-bg" />
+              <circle cx="20" cy="20" r="18" class="ring-fill" id="ringFill" />
+            </svg>
+            <span id="countdownText" class="countdown-text">8</span>
+          </div>
+        </div>
+        <div class="options-grid" id="optionsGrid">
+          <!-- options injected by JS -->
+        </div>
+        <p class="muted pred-hint">🎯 200 pts for correct prediction!</p>
+      </div>
+
+      <div id="predLocked" class="pred-state">
+        <div class="locked-icon">🔒</div>
+        <h3>Predictions Locked!</h3>
+        <p class="muted">Waiting for ball result...</p>
+        <div id="lockedVoteSummary" class="vote-summary"></div>
+        <button id="enterResultBtn" class="btn btn-accent" style="margin-top:1rem;">📝 Enter Ball Result</button>
+        <div id="resultSelector" class="result-selector" style="display:none;">
+          <div class="result-options" id="resultOptions"></div>
+        </div>
+      </div>
+
+      <div id="predResult" class="pred-state">
+        <div id="resultIcon" class="result-icon">🎉</div>
+        <h3 id="resultTitle">Result</h3>
+        <p id="resultMessage" class="result-message"></p>
+        <div id="resultPointsAward" class="points-award"></div>
+      </div>
+    </section>
+
+    <!-- Leaderboard -->
+    <section id="leaderboard" class="leaderboard glass-card">
+      <div class="lb-header">
+        <h4>🏆 Leaderboard</h4>
+        <span id="totalBalls" class="total-balls">0 balls played</span>
+      </div>
+      <div id="lbList" class="lb-list">
+        <!-- populated by JS -->
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
